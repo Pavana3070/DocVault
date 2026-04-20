@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DocVault — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+
+  <!-- ─── Sidebar ──────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon small">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="4" width="18" height="24" rx="3" fill="currentColor" opacity="0.15"/>
+          <rect x="6" y="4" width="18" height="24" rx="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 12h10M10 17h10M10 22h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="26" cy="26" r="8" fill="var(--accent)" opacity="0.9"/>
+          <path d="M23 26l2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="logo-name">DocVault</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-filter="all" onclick="filterDocs('all',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All Documents
+      </a>
+      <a href="#" class="nav-item" data-filter="RC" onclick="filterDocs('RC',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="7" cy="16" r="1.5"/><circle cx="17" cy="16" r="1.5"/></svg>
+        RC Book
+      </a>
+      <a href="#" class="nav-item" data-filter="Insurance" onclick="filterDocs('Insurance',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z"/></svg>
+        Insurance
+      </a>
+      <a href="#" class="nav-item" data-filter="DL" onclick="filterDocs('DL',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h5M13 14h3"/></svg>
+        Driving Licence
+      </a>
+      <a href="#" class="nav-item" data-filter="PUC" onclick="filterDocs('PUC',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>
+        PUC Certificate
+      </a>
+      <a href="#" class="nav-item" data-filter="Other" onclick="filterDocs('Other',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        Other
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill" id="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span class="user-email" id="user-email">Loading…</span>
+      </div>
+      <button class="btn-signout" onclick="signOut()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── Mobile Header ─────────────────────────────────────── -->
+  <header class="mobile-header">
+    <button class="hamburger" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="logo-name">DocVault</span>
+    <button class="btn-upload-mobile" onclick="document.getElementById('upload-trigger').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    </button>
+  </header>
+
+  <!-- ─── Main Content ──────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <h2 class="page-title" id="page-title">All Documents</h2>
+        <span class="doc-count" id="doc-count">0 files</span>
+      </div>
+      <div class="topbar-right">
+        <!-- Search -->
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="search-input" placeholder="Search documents…" oninput="searchDocs(this.value)"/>
+        </div>
+        <!-- Upload Button -->
+        <button class="btn-upload" onclick="document.getElementById('upload-trigger').click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload File
+        </button>
+      </div>
+    </div>
+
+    <!-- Upload Drop Zone -->
+    <div class="drop-zone" id="drop-zone"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)"
+         ondrop="handleDrop(event)">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M24 32V16M24 16l-6 6M24 16l6 6"/>
+        <path d="M8 32c0 4.42 3.58 8 8 8h16c4.42 0 8-3.58 8-8"/>
+        <path d="M40 28c2.21 0 4-1.79 4-4s-1.79-4-4-4c-.18 0-.35.01-.52.03C38.74 17.36 36.55 15 33.85 15c-.53 0-1.04.08-1.52.22C30.8 12.7 28.1 11 25 11c-4.42 0-8 3.58-8 8 0 .15.01.3.02.44C14.26 19.78 12 22.18 12 25c0 3.31 2.69 6 6 6"/>
+      </svg>
+      <p>Drag & drop files here, or <span onclick="document.getElementById('upload-trigger').click()">browse</span></p>
+      <p class="drop-hint">PDF, JPG, PNG — max 20 MB</p>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="upload-trigger" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleFileSelect(event)"/>
+
+    <!-- Upload Progress -->
+    <div class="upload-progress-bar" id="upload-bar" style="display:none;">
+      <div class="upload-progress-fill" id="upload-fill"></div>
+    </div>
+    <div class="upload-status" id="upload-status" style="display:none;"></div>
+
+    <!-- Document Grid -->
+    <div class="doc-grid" id="doc-grid">
+      <!-- Skeleton loaders -->
+      <div class="doc-card skeleton"></div>
+      <div class="doc-card skeleton"></div>
+      <div class="doc-card skeleton"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="15" y="10" width="40" height="52" rx="4" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+        <path d="M25 28h20M25 36h20M25 44h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+        <circle cx="60" cy="62" r="14" fill="var(--accent)" opacity="0.15"/>
+        <path d="M56 62h8M60 58v8" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h3>No documents yet</h3>
+      <p>Upload your first document using the button above<br>or drag and drop a file here.</p>
+    </div>
+
+  </main>
+
+  <!-- ─── Upload Modal (Category + Name) ───────────────────── -->
+  <div class="modal-backdrop" id="modal-backdrop" style="display:none;" onclick="closeModal()"></div>
+  <div class="modal" id="upload-modal" style="display:none;">
+    <div class="modal-header">
+      <h3>Upload Document</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="file-preview-row" id="file-preview-row">
+        <div class="file-preview-icon" id="file-preview-icon"></div>
+        <div>
+          <p class="file-preview-name" id="file-preview-name">filename.pdf</p>
+          <p class="file-preview-size" id="file-preview-size">0 KB</p>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Document Name <span class="hint">(optional — edit if needed)</span></label>
+        <input type="text" id="doc-name-input" placeholder="e.g. Honda RC Book 2024"/>
+      </div>
+      <div class="field-group">
+        <label>Category</label>
+        <div class="category-pills" id="category-pills">
+          <button class="pill active" onclick="selectCategory(this,'RC')">RC Book</button>
+          <button class="pill" onclick="selectCategory(this,'Insurance')">Insurance</button>
+          <button class="pill" onclick="selectCategory(this,'DL')">Driving Licence</button>
+          <button class="pill" onclick="selectCategory(this,'PUC')">PUC Certificate</button>
+          <button class="pill" onclick="selectCategory(this,'Other')">Other</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" id="btn-confirm-upload" onclick="confirmUpload()">
+        <span class="btn-text">Upload</span>
+        <span class="btn-loader" style="display:none;">
+          <svg class="spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="40" stroke-dashoffset="10"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Preview Modal ─────────────────────────────────────── -->
+  <div class="modal-backdrop" id="preview-backdrop" style="display:none;" onclick="closePreview()"></div>
+  <div class="modal preview-modal" id="preview-modal" style="display:none;">
+    <div class="modal-header">
+      <h3 id="preview-title">Document Preview</h3>
+      <button class="modal-close" onclick="closePreview()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="preview-body" id="preview-body">
+      <!-- PDF or image renders here -->
+    </div>
+  </div>
+
+  <!-- ─── Delete Confirmation Modal ────────────────────────── -->
+  <div class="modal-backdrop" id="delete-backdrop" style="display:none;" onclick="closeDelete()"></div>
+  <div class="modal small-modal" id="delete-modal" style="display:none;">
+    <div class="modal-header">
+      <h3>Delete Document?</h3>
+      <button class="modal-close" onclick="closeDelete()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="delete-msg">This action cannot be undone. The file will be permanently removed from your vault.</p>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeDelete()">Cancel</button>
+      <button class="btn-danger" id="btn-confirm-delete" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+
+  <!-- ─── Toast Notification ────────────────────────────────── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ─── Firebase SDKs ────────────────────────────────────── -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <!-- No Firebase Storage SDK — using Cloudinary instead (free, no card needed) -->
+  <script src="app.js"></script>
+  <script>
+    // ════════════════════════════════════════════════════════
+    //  Dashboard Controller
+    // ════════════════════════════════════════════════════════
+
+    let allDocs       = [];          // master list from Firestore
+    let filteredDocs  = [];          // after filter+search
+    let activeFilter  = 'all';       // current sidebar filter
+    let searchQuery   = '';          // current search term
+    let pendingFile   = null;        // file chosen for upload
+    let selectedCat   = 'RC';        // selected category in modal
+    let deleteDocId   = null;        // doc id pending deletion
+    let deleteDocPath = null;        // storage path pending deletion
+
+    // ── Auth Guard ──────────────────────────────────────────
+    firebase.auth().onAuthStateChanged(user => {
+      if (!user) {
+        window.location.href = 'index.html';
+        return;
+      }
+      // Set user info in sidebar
+      document.getElementById('user-email').textContent = user.email;
+      document.getElementById('user-avatar').textContent = user.email[0].toUpperCase();
+      loadDocuments();
+    });
+
+    // ── Sign Out ────────────────────────────────────────────
+    async function signOut() {
+      await firebase.auth().signOut();
+      window.location.href = 'index.html';
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  LOAD DOCUMENTS from Firestore
+    // ════════════════════════════════════════════════════════
+    function loadDocuments() {
+      const db   = firebase.firestore();
+      const uid  = firebase.auth().currentUser.uid;
+
+      // Real-time listener — updates UI whenever Firestore changes
+      db.collection('users').doc(uid).collection('documents')
+        .orderBy('uploadedAt', 'desc')
+        .onSnapshot(snapshot => {
+          allDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          applyFilters();
+        }, err => {
+          console.error('Firestore read error:', err);
+          showToast('Failed to load documents.', 'error');
+        });
+    }
+
+    // ── Apply active filter + search ────────────────────────
+    function applyFilters() {
+      filteredDocs = allDocs.filter(doc => {
+        const matchCat    = activeFilter === 'all' || doc.category === activeFilter;
+        const matchSearch = doc.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+      renderDocs();
+    }
+
+    function filterDocs(cat, el) {
+      activeFilter = cat;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      const titles = { all:'All Documents', RC:'RC Book', Insurance:'Insurance',
+                       DL:'Driving Licence', PUC:'PUC Certificate', Other:'Other' };
+      document.getElementById('page-title').textContent = titles[cat] || cat;
+      applyFilters();
+      if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
+    }
+
+    function searchDocs(q) {
+      searchQuery = q;
+      applyFilters();
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  RENDER DOCUMENT CARDS
+    // ════════════════════════════════════════════════════════
+    const categoryColors = {
+      RC: '#3B82F6', Insurance: '#10B981', DL: '#F59E0B',
+      PUC: '#8B5CF6', Other: '#6B7280'
+    };
+    const categoryIcons = {
+      RC: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="7" cy="16" r="1.5"/><circle cx="17" cy="16" r="1.5"/></svg>`,
+      Insurance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7l-9-5z"/></svg>`,
+      DL: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M13 10h5M13 14h3"/></svg>`,
+      PUC: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg>`,
+      Other: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+    };
+
+    function renderDocs() {
+      const grid  = document.getElementById('doc-grid');
+      const empty = document.getElementById('empty-state');
+      const count = document.getElementById('doc-count');
+
+      count.textContent = `${filteredDocs.length} file${filteredDocs.length !== 1 ? 's' : ''}`;
+
+      if (filteredDocs.length === 0) {
+        grid.innerHTML  = '';
+        empty.style.display = 'flex';
+        return;
+      }
+      empty.style.display = 'none';
+
+      grid.innerHTML = filteredDocs.map(doc => {
+        const color    = categoryColors[doc.category] || '#6B7280';
+        const icon     = categoryIcons[doc.category]  || categoryIcons.Other;
+        const date     = doc.uploadedAt?.toDate ? formatDate(doc.uploadedAt.toDate()) : '—';
+        const typeTag  = doc.fileType === 'application/pdf' ? 'PDF' :
+                         doc.fileType?.startsWith('image') ? 'IMG' : 'FILE';
+        return `
+          <div class="doc-card" data-id="${doc.id}">
+            <div class="doc-card-top" style="--cat-color:${color}">
+              <div class="doc-cat-icon">${icon}</div>
+              <span class="doc-type-badge">${typeTag}</span>
+            </div>
+            <div class="doc-card-body">
+              <p class="doc-name" title="${doc.name}">${doc.name}</p>
+              <p class="doc-meta">
+                <span class="doc-category" style="color:${color}">${doc.category}</span>
+                <span class="doc-date">${date}</span>
+              </p>
+              ${doc.fileSize ? `<p class="doc-size">${formatSize(doc.fileSize)}</p>` : ''}
+            </div>
+            <div class="doc-card-actions">
+              <button class="action-btn view-btn"    onclick="previewDoc('${doc.id}')" title="Preview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                View
+              </button>
+              <button class="action-btn download-btn" onclick="downloadDoc('${doc.id}')" title="Download">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download
+              </button>
+              <button class="action-btn delete-btn"   onclick="promptDelete('${doc.id}','${doc.storagePath}')" title="Delete">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+                Delete
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  UPLOAD FLOW
+    // ════════════════════════════════════════════════════════
+
+    // Drag & Drop handlers
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.add('dragover');
+    }
+    function handleDragLeave(e) {
+      document.getElementById('drop-zone').classList.remove('dragover');
+    }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone').classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) openUploadModal(file);
+    }
+
+    // File picker handler
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (file) openUploadModal(file);
+      e.target.value = ''; // reset so same file can be re-selected
+    }
+
+    // Open the upload modal with file details pre-filled
+    function openUploadModal(file) {
+      const allowed = ['application/pdf','image/jpeg','image/png','image/jpg'];
+      if (!allowed.includes(file.type)) {
+        showToast('Only PDF, JPG, PNG files are allowed.', 'error'); return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        showToast('File size must be under 20 MB.', 'error'); return;
+      }
+      pendingFile = file;
+      // Pre-fill name (without extension)
+      const nameWithoutExt = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('doc-name-input').value = nameWithoutExt;
+      // File preview row
+      document.getElementById('file-preview-name').textContent = file.name;
+      document.getElementById('file-preview-size').textContent = formatSize(file.size);
+      const icon = document.getElementById('file-preview-icon');
+      icon.innerHTML = file.type === 'application/pdf'
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--accent)"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 13h6M9 17h3"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:#10B981"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`;
+      // Reset category to first
+      selectCategoryByValue('RC');
+      openModal();
+    }
+
+    function openModal() {
+      document.getElementById('modal-backdrop').style.display = 'block';
+      document.getElementById('upload-modal').style.display   = 'flex';
+      setTimeout(() => {
+        document.getElementById('upload-modal').classList.add('open');
+        document.getElementById('modal-backdrop').classList.add('open');
+      }, 10);
+    }
+    function closeModal() {
+      document.getElementById('upload-modal').classList.remove('open');
+      document.getElementById('modal-backdrop').classList.remove('open');
+      setTimeout(() => {
+        document.getElementById('upload-modal').style.display   = 'none';
+        document.getElementById('modal-backdrop').style.display = 'none';
+      }, 200);
+      pendingFile = null;
+    }
+
+    function selectCategory(el, cat) {
+      document.querySelectorAll('#category-pills .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      selectedCat = cat;
+    }
+    function selectCategoryByValue(cat) {
+      document.querySelectorAll('#category-pills .pill').forEach(p => {
+        p.classList.toggle('active', p.textContent.trim().startsWith(cat));
+      });
+      selectedCat = cat;
+    }
+
+    // ── Confirm and execute upload ───────────────────────────
+    async function confirmUpload() {
+      if (!pendingFile) return;
+      const user     = firebase.auth().currentUser;
+      const db       = firebase.firestore();
+      const docName  = document.getElementById('doc-name-input').value.trim() || pendingFile.name;
+      const category = selectedCat;
+
+      // Save file reference BEFORE closing modal (closeModal sets pendingFile to null!)
+      const fileToUpload = pendingFile;
+
+      // Close modal and show progress bar
+      closeModal();
+      showUploadBar();
+
+      try {
+        // ── Upload file to Cloudinary (free, no card needed) ──
+        const { url, publicId } = await uploadToCloudinary(fileToUpload, pct => {
+          updateUploadBar(pct);
+        });
+
+        // ── Save metadata to Firestore ────────────────────────
+        // We store the Cloudinary URL so we can view/download later
+        await db.collection('users').doc(user.uid)
+          .collection('documents').add({
+            name:       docName,
+            category:   category,
+            fileType:   fileToUpload.type,
+            fileSize:   fileToUpload.size,
+            publicId:   publicId,   // Cloudinary public_id (for reference)
+            url:        url,        // Direct HTTPS link to the file
+            uploadedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+        hideUploadBar();
+        showToast(`"${docName}" uploaded successfully!`, 'success');
+
+      } catch (err) {
+        console.error('Upload error:', err);
+        hideUploadBar();
+        showToast('Upload failed: ' + err.message, 'error');
+      }
+    }
+
+    function showUploadBar() {
+      document.getElementById('upload-bar').style.display    = 'block';
+      document.getElementById('upload-status').style.display = 'block';
+      document.getElementById('upload-status').textContent   = 'Uploading…';
+      updateUploadBar(0);
+    }
+    function updateUploadBar(pct) {
+      document.getElementById('upload-fill').style.width = pct + '%';
+    }
+    function hideUploadBar() {
+      setTimeout(() => {
+        document.getElementById('upload-bar').style.display    = 'none';
+        document.getElementById('upload-status').style.display = 'none';
+      }, 800);
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  PREVIEW
+    // ════════════════════════════════════════════════════════
+    function previewDoc(docId) {
+      const doc = allDocs.find(d => d.id === docId);
+      if (!doc) return;
+      document.getElementById('preview-title').textContent = doc.name;
+      const body = document.getElementById('preview-body');
+      if (doc.fileType === 'application/pdf') {
+        body.innerHTML = `<iframe src="${doc.url}" frameborder="0" allowfullscreen></iframe>`;
+      } else {
+        body.innerHTML = `<img src="${doc.url}" alt="${doc.name}" style="max-width:100%;max-height:70vh;border-radius:8px;"/>`;
+      }
+      document.getElementById('preview-backdrop').style.display = 'block';
+      document.getElementById('preview-modal').style.display    = 'flex';
+      setTimeout(() => {
+        document.getElementById('preview-modal').classList.add('open');
+        document.getElementById('preview-backdrop').classList.add('open');
+      }, 10);
+    }
+    function closePreview() {
+      document.getElementById('preview-modal').classList.remove('open');
+      document.getElementById('preview-backdrop').classList.remove('open');
+      setTimeout(() => {
+        document.getElementById('preview-modal').style.display    = 'none';
+        document.getElementById('preview-backdrop').style.display = 'none';
+        document.getElementById('preview-body').innerHTML = '';
+      }, 200);
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  DOWNLOAD
+    // ════════════════════════════════════════════════════════
+    function downloadDoc(docId) {
+      const doc = allDocs.find(d => d.id === docId);
+      if (!doc) return;
+      const a   = document.createElement('a');
+      a.href    = doc.url;
+      a.download = doc.name;
+      a.target  = '_blank';
+      a.click();
+      showToast(`Downloading "${doc.name}"…`, 'success');
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  DELETE
+    // ════════════════════════════════════════════════════════
+    function promptDelete(docId, storagePath) {
+      deleteDocId   = docId;
+      deleteDocPath = storagePath;
+      document.getElementById('delete-backdrop').style.display = 'block';
+      document.getElementById('delete-modal').style.display    = 'flex';
+      setTimeout(() => {
+        document.getElementById('delete-modal').classList.add('open');
+        document.getElementById('delete-backdrop').classList.add('open');
+      }, 10);
+    }
+    function closeDelete() {
+      document.getElementById('delete-modal').classList.remove('open');
+      document.getElementById('delete-backdrop').classList.remove('open');
+      setTimeout(() => {
+        document.getElementById('delete-modal').style.display    = 'none';
+        document.getElementById('delete-backdrop').style.display = 'none';
+      }, 200);
+      deleteDocId = deleteDocPath = null;
+    }
+
+    async function confirmDelete() {
+      if (!deleteDocId) return;
+      const user = firebase.auth().currentUser;
+      const db   = firebase.firestore();
+      const btn  = document.getElementById('btn-confirm-delete');
+      btn.disabled    = true;
+      btn.textContent = 'Deleting…';
+      try {
+        // Delete metadata from Firestore
+        // (The Cloudinary file remains accessible via URL but is no longer listed)
+        await db.collection('users').doc(user.uid)
+          .collection('documents').doc(deleteDocId).delete();
+        showToast('Document deleted.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Delete failed. Please try again.', 'error');
+      }
+      btn.disabled    = false;
+      btn.textContent = 'Delete';
+      closeDelete();
+    }
+
+    // ════════════════════════════════════════════════════════
+    //  UTILITIES
+    // ════════════════════════════════════════════════════════
+    function formatDate(d) {
+      return d.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    }
+    function formatSize(bytes) {
+      if (bytes < 1024)       return bytes + ' B';
+      if (bytes < 1048576)    return (bytes/1024).toFixed(1) + ' KB';
+      return (bytes/1048576).toFixed(1) + ' MB';
+    }
+
+    // ── Toast notifications ─────────────────────────────────
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent  = msg;
+      t.className    = 'toast ' + type + ' show';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    // ── Mobile sidebar toggle ───────────────────────────────
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>
